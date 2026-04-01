@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Cricket Scorer - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .home-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .home-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .cricket-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .home-header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 16px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        /* Main Options */
+        .home-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .option-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease;
+            animation-fill-mode: both;
+        }
+
+        .option-card:nth-child(1) { animation-delay: 0.1s; }
+        .option-card:nth-child(2) { animation-delay: 0.2s; }
+
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .card-icon svg {
+            width: 64px;
+            height: 64px;
+            color: #667eea;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .option-card:hover .card-icon svg {
+            transform: scale(1.1);
+        }
+
+        .option-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .option-card p {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        /* Recent Matches Section */
+        .recent-matches-section {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            animation: fadeInUp 0.8s ease;
+            animation-delay: 0.3s;
+            animation-fill-mode: both;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .refresh-btn {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .recent-matches-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recent-match-item {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .recent-match-item:hover {
+            transform: translateX(5px);
+            background: #f1f5f9;
+        }
+
+        .recent-match-teams {
+            font-weight: 600;
+            color: #2d3748;
+            min-width: 180px;
+        }
+
+        .recent-match-score {
+            font-family: monospace;
+            font-weight: 500;
+            color: #4a5568;
+            font-size: 13px;
+        }
+
+        .recent-match-result {
+            font-weight: 600;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .recent-match-result.win {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .recent-match-result.loss {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .recent-match-date {
+            font-size: 11px;
+            color: #94a3b8;
+            min-width: 140px;
+        }
+
+        .no-matches {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .no-matches-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .home-footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            .home-container {
+                padding: 20px;
+            }
+            
+            .home-header h1 {
+                font-size: 32px;
+            }
+            
+            .cricket-icon {
+                font-size: 50px;
+            }
+            
+            .home-options {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin-bottom: 30px;
+            }
+            
+            .recent-match-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .recent-match-teams {
+                min-width: auto;
+            }
+            
+            .recent-match-date {
+                min-width: auto;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="home-container">
+        <!-- Header -->
+        <div class="home-header">
+            <div class="cricket-icon">🏏</div>
+            <h1>Cricket Scorer</h1>
+            <p class="tagline">Professional Cricket Scoring Made Easy</p>
+        </div>
+        
+        <!-- Main Options -->
+        <div class="home-options">
+            <!-- New Match Card -->
+            <div class="option-card" onclick="location.href='/match/setup'">
+                <div class="card-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 4V20M20 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </div>
+                <h2>New Match</h2>
+                <p>Start a fresh match with new teams</p>
+            </div>
+            
+            <!-- Live Scoreboard Card -->
+            <div class="option-card" onclick="location.href='/scoreboard'">
+                <div class="card-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M7 15L10 9L14 12L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M7 15H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2>Live Scoreboard</h2>
+                <p>View live scores and match statistics</p>
+            </div>
+        </div>
+        
+        <!-- Recent Matches Section -->
+        <div class="recent-matches-section">
+            <div class="section-header">
+                <h2>📋 Recent Matches</h2>
+                <button onclick="loadRecentMatches()" class="refresh-btn">🔄 Refresh</button>
+            </div>
+            <div id="recentMatchesContent">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>Loading recent matches...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="home-footer">
+            <p>© 2024 Cricket Scorer Pro | Professional Cricket Scoring Solution</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadRecentMatches() {
+            const container = document.getElementById('recentMatchesContent');
+            
+            try {
+                const response = await fetch('/api/recent-matches');
+                const matches = await response.json();
+                
+                if (matches.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-matches">
+                            <div class="no-matches-icon">🏏</div>
+                            <p>No recent matches. Complete a match to see results here!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="recent-matches-list">
+                        ${matches.map(match => `
+                            <div class="recent-match-item" onclick="viewMatch('${match.match_id}')">
+                                <div class="recent-match-teams">${match.team1} vs ${match.team2}</div>
+                                <div class="recent-match-score">${match.score1} - ${match.score2}</div>
+                                <div class="recent-match-result ${match.winner === match.team1 ? 'win' : 'loss'}">${match.result}</div>
+                                <div class="recent-match-date">${new Date(match.date).toLocaleString()}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Error loading recent matches:', error);
+                container.innerHTML = `
+                    <div class="no-matches">
+                        <div class="no-matches-icon">⚠️</div>
+                        <p>Unable to load recent matches. Please try again.</p>
+                        <button onclick="loadRecentMatches()" style="margin-top: 15px; padding: 8px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">Retry</button>
+                    </div>
+                `;
+            }
+        }
+        
+        function viewMatch(matchId) {
+            window.location.href = `/match/live/${matchId}`;
+        }
+        
+        // Load on page load
+        loadRecentMatches();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadRecentMatches, 30000);
+    </script>
+</body>
+</html>

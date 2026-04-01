@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Players</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { background: white; border-radius: 20px; padding: 30px; width: 400px; max-width: 90%; }
+        h1 { text-align: center; margin-bottom: 30px; color: #2c3e50; }
+        .player-card { background: #f8fafc; border-radius: 12px; padding: 15px; margin-bottom: 20px; border-left: 4px solid #667eea; }
+        .player-card h3 { margin-bottom: 10px; color: #2c3e50; }
+        input { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏏 Select Opening Players</h1>
+        <form method="POST">
+            <div class="player-card">
+                <h3>🏃 Striker</h3>
+                <input type="text" name="striker" required placeholder="Player name">
+            </div>
+            <div class="player-card">
+                <h3>🔄 Non-striker</h3>
+                <input type="text" name="non_striker" required placeholder="Player name">
+            </div>
+            <div class="player-card">
+                <h3>🎯 Opening Bowler</h3>
+                <input type="text" name="opening_bowler" required placeholder="Player name">
+            </div>
+            <button type="submit">Start Match</button>
+        </form>
+    </div>
+</body>
+</html>

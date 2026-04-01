@@ -1,0 +1,929 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* ========== LIVE MATCH PAGE STYLES ========== */
+.live-page {
+    padding: 15px;
+}
+
+.live-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.live-container {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Header */
+.match-header {
+    background: linear-gradient(135deg, #2c3e50, #1a2a3a);
+    color: white;
+    padding: 15px 20px;
+}
+
+.match-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.match-status-badge {
+    display: inline-block;
+    background: #2ecc71;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Scorecard Main */
+.scorecard-main {
+    padding: 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.innings-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.innings-info h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.crr-display {
+    font-size: 14px;
+    font-weight: 600;
+    color: #667eea;
+}
+
+.team-score-large {
+    text-align: center;
+    font-size: 48px;
+    font-weight: 800;
+}
+
+.team-score-large .runs { color: #2c3e50; }
+.team-score-large .wickets { color: #e74c3c; }
+.team-score-large .overs { font-size: 18px; color: #94a3b8; margin-left: 8px; }
+
+.target-info {
+    text-align: center;
+    margin-top: 12px;
+    padding: 8px;
+    background: #fef9e3;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #92400e;
+}
+
+/* Stats Tables */
+.stats-table, .bowler-stats {
+    margin: 15px;
+    background: white;
+    border-radius: 12px;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+}
+
+.stats-header, .stats-row {
+    display: grid;
+    padding: 12px 15px;
+    font-size: 13px;
+}
+
+.stats-header {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.stats-row {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.stats-table .stats-header,
+.stats-table .stats-row {
+    grid-template-columns: 2fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr;
+}
+
+.bowler-stats .stats-header,
+.bowler-stats .stats-row {
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+}
+
+.striker-row {
+    background: #fef9e3;
+}
+
+.striker-indicator {
+    color: #f59e0b;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+.player-name {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+/* This Over Section */
+.this-over-section {
+    margin: 15px;
+    padding: 12px 15px;
+    background: #fef9e3;
+    border-radius: 12px;
+    border-left: 4px solid #f59e0b;
+}
+
+.this-over-section h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 8px;
+}
+
+.over-balls-display {
+    font-size: 18px;
+    font-weight: 600;
+    font-family: monospace;
+    letter-spacing: 4px;
+    color: #2d3748;
+}
+
+/* Control Buttons */
+.control-buttons {
+    padding: 15px;
+}
+
+.extra-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.ctrl-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.ctrl-btn:active { transform: scale(0.98); }
+
+.wide-btn { background: #f39c12; color: white; }
+.noball-btn { background: #e67e22; color: white; }
+.byes-btn { background: #3498db; color: white; }
+.legbyes-btn { background: #9b59b6; color: white; }
+.wicket-btn { background: #e74c3c; color: white; }
+.retire-btn { background: #95a5a6; color: white; }
+.swap-btn { background: #1abc9c; color: white; }
+
+.run-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.run-btn {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.run-btn:active { transform: scale(0.98); }
+
+.undo-btn { background: #e74c3c; color: white; font-size: 14px; }
+.run0 { background: #95a5a6; color: white; }
+.run1, .run2, .run3, .run5 { background: #2ecc71; color: white; }
+.run4 { background: #3498db; color: white; }
+.run6 { background: #f1c40f; color: white; }
+
+/* Partnership */
+.partnership-section {
+    margin: 15px;
+    padding: 12px 15px;
+    background: #e8f5e9;
+    border-radius: 10px;
+    border-left: 4px solid #2ecc71;
+}
+
+.partnership-section h3 {
+    display: inline;
+    font-size: 13px;
+    font-weight: 600;
+    color: #27ae60;
+    margin-right: 8px;
+}
+
+.partnership-section span {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+/* Ball History */
+.ball-history-section {
+    margin: 15px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.ball-history-section h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 10px;
+}
+
+.history-ball {
+    padding: 6px 10px;
+    margin: 4px 0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: monospace;
+}
+
+.history-ball.normal { background: #e8f5e9; color: #27ae60; border-left: 3px solid #27ae60; }
+.history-ball.wicket { background: #ffebee; color: #e74c3c; border-left: 3px solid #e74c3c; }
+.history-ball.extra { background: #fff3e0; color: #f39c12; border-left: 3px solid #f39c12; }
+
+/* Modals */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    animation: fadeIn 0.2s;
+}
+
+.modal-content {
+    background: white;
+    margin: 15% auto;
+    padding: 25px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    animation: slideUp 0.3s;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.modal-header h2 { font-size: 20px; color: #2c3e50; }
+.modal-close { font-size: 28px; cursor: pointer; color: #94a3b8; }
+
+.modal-message {
+    background: #fef9e3;
+    padding: 12px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.wicket-types-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.wicket-btn {
+    padding: 12px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.wicket-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+
+.modal-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-confirm, .btn-cancel {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-confirm { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+.btn-cancel { background: #edf2f7; color: #4a5568; }
+
+.innings-summary-modal {
+    text-align: center;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+/* ========== SCOREBOARD PAGE STYLES ========== */
+.scoreboard-page {
+    padding: 15px;
+    min-height: 100vh;
+}
+
+.scoreboard-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.scoreboard-header {
+    background: white;
+    border-radius: 20px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.back-home {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.back-home:hover { text-decoration: underline; }
+
+.scoreboard-header h1 { font-size: 22px; color: #2c3e50; }
+
+.refresh-btn {
+    padding: 8px 16px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.match-selector-card {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.match-select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.live-score-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.match-info {
+    background: linear-gradient(135deg, #2c3e50, #1a2a3a);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.match-info h2 { font-size: 20px; margin-bottom: 8px; }
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.live { background: #2ecc71; animation: pulse 1.5s infinite; }
+.status-badge.completed { background: #95a5a6; }
+
+.innings-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 20px;
+    background: #f8fafc;
+}
+
+.innings-card {
+    text-align: center;
+    padding: 15px;
+    background: white;
+    border-radius: 12px;
+}
+
+.innings-card.target-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+
+.innings-label { font-size: 12px; font-weight: 600; margin-bottom: 5px; opacity: 0.8; }
+.innings-score { font-size: 24px; font-weight: 700; }
+.innings-overs { font-size: 11px; margin-top: 5px; }
+
+.team-scores {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 15px;
+    padding: 20px;
+    align-items: center;
+    background: white;
+}
+
+.team-box {
+    text-align: center;
+    padding: 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+.team-box.active { border-color: #667eea; background: #f8fafc; }
+
+.team-name { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+.team-score { font-size: 28px; font-weight: 700; }
+.team-score .wickets { font-size: 20px; color: #e74c3c; }
+.team-overs { font-size: 12px; color: #718096; margin-top: 5px; }
+.vs { font-size: 20px; font-weight: 700; color: #cbd5e1; }
+
+.scorecard-tabs {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 15px 15px 0 0;
+    overflow: hidden;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    background: white;
+    color: #667eea;
+    border-bottom: 2px solid #667eea;
+}
+
+.scorecard-table-container {
+    background: white;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+.scorecard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.scorecard-table th, .scorecard-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.scorecard-table th { background: #f8fafc; font-size: 12px; color: #64748b; }
+
+.player-name { font-weight: 600; }
+.striker-mark { color: #f59e0b; margin-left: 3px; }
+.out-mark { color: #e74c3c; margin-left: 3px; }
+.striker-row { background: #fef9e3; }
+
+.extras-info, .fall-of-wickets {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.recent-balls {
+    background: #fef9e3;
+    padding: 15px;
+    margin: 15px;
+    border-radius: 12px;
+}
+
+.section-title { font-weight: 600; margin-bottom: 8px; }
+.balls-list { font-family: monospace; font-size: 16px; letter-spacing: 2px; }
+
+.view-match-footer {
+    padding: 15px;
+    text-align: right;
+    border-top: 1px solid #e2e8f0;
+}
+
+.view-match-btn {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    color: #667eea;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Loading States */
+.loading-spinner {
+    text-align: center;
+    padding: 60px;
+    background: white;
+    border-radius: 20px;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: spin 1s linear infinite;
+}
+
+.no-matches {
+    text-align: center;
+    padding: 60px;
+    background: white;
+    border-radius: 20px;
+}
+
+.no-matches-icon { font-size: 48px; margin-bottom: 15px; }
+.start-match-btn {
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.error-message {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    color: #e74c3c;
+}
+
+.retry-btn {
+    margin-top: 15px;
+    padding: 8px 20px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.scoreboard-footer {
+    text-align: center;
+    padding: 20px;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+}
+
+.empty-table {
+    text-align: center;
+    padding: 40px;
+    color: #94a3b8;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 768px) {
+    .live-page { padding: 10px; }
+    
+    .team-score-large { font-size: 36px; }
+    
+    .stats-table .stats-header,
+    .stats-table .stats-row,
+    .bowler-stats .stats-header,
+    .bowler-stats .stats-row {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+    
+    .extra-buttons { gap: 6px; }
+    .ctrl-btn { min-width: 55px; font-size: 10px; padding: 8px; }
+    
+    .run-buttons { gap: 6px; }
+    .run-btn { padding: 10px; font-size: 16px; }
+    
+    .team-scores { grid-template-columns: 1fr; gap: 10px; }
+    .vs { display: none; }
+    
+    .innings-summary { grid-template-columns: 1fr; }
+    
+    .scoreboard-header { flex-direction: column; text-align: center; }
+    .scoreboard-header h1 { font-size: 18px; }
+    
+    .wicket-types-grid { grid-template-columns: 1fr; }
+    
+    .modal-content { margin: 30% auto; width: 95%; padding: 20px; }
+}
+
+@media (max-width: 480px) {
+    .match-title h1 { font-size: 16px; }
+    .innings-info h2 { font-size: 13px; }
+    .team-score-large { font-size: 28px; }
+    
+    .ctrl-btn { min-width: auto; font-size: 9px; padding: 6px; }
+    .run-btn { font-size: 14px; padding: 8px; }
+    
+    .scorecard-table th, .scorecard-table td { font-size: 10px; padding: 6px; }
+    
+    .modal-header h2 { font-size: 18px; }
+}
+
+@media (min-width: 1200px) {
+    .live-wrapper, .scoreboard-wrapper { max-width: 1400px; }
+}
+/* Wicket Modal Specific Styles */
+.wicket-modal {
+    max-width: 550px;
+    width: 90%;
+}
+
+.wicket-types-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.wicket-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.wicket-option:hover {
+    border-color: #667eea;
+    background: #f1f5f9;
+    transform: translateY(-2px);
+}
+
+.wicket-option.selected {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #667eea15, #764ba215);
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+}
+
+.wicket-icon {
+    font-size: 32px;
+    min-width: 48px;
+    text-align: center;
+}
+
+.wicket-info {
+    flex: 1;
+}
+
+.wicket-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #2d3748;
+}
+
+.wicket-desc {
+    font-size: 11px;
+    color: #718096;
+    margin-top: 2px;
+}
+
+/* Fielder Input */
+.fielder-input {
+    margin: 15px 0;
+    padding: 15px;
+    background: #fef9e3;
+    border-radius: 12px;
+    border-left: 4px solid #f59e0b;
+}
+
+.fielder-input label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #92400e;
+}
+
+.fielder-input input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #fde68a;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.fielder-input input:focus {
+    outline: none;
+    border-color: #f59e0b;
+}
+
+/* Wicket Action Buttons - Prominent */
+.wicket-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-confirm-wicket {
+    flex: 2;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 12px rgba(39,174,96,0.3);
+}
+
+.btn-confirm-wicket:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(39,174,96,0.4);
+}
+
+.btn-confirm-wicket:active {
+    transform: translateY(0);
+}
+
+.btn-cancel-wicket {
+    flex: 1;
+    padding: 14px 20px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.btn-cancel-wicket:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+}
+
+.btn-icon {
+    font-size: 18px;
+}
+
+/* Responsive for mobile */
+@media (max-width: 640px) {
+    .wicket-types-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .wicket-option {
+        padding: 12px;
+    }
+    
+    .wicket-icon {
+        font-size: 28px;
+        min-width: 40px;
+    }
+    
+    .wicket-name {
+        font-size: 14px;
+    }
+    
+    .wicket-desc {
+        font-size: 10px;
+    }
+    
+    .wicket-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .btn-confirm-wicket,
+    .btn-cancel-wicket {
+        padding: 12px 16px;
+        font-size: 15px;
+    }
+}
+/* Ensure modal content doesn't close when clicking inside */
+.modal-content {
+    position: relative;
+    pointer-events: auto;
+}
+
+.modal {
+    pointer-events: auto;
+}

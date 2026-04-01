@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Second Innings Setup - Cricket Scorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .setup-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .setup-container {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .setup-header {
+            background: linear-gradient(135deg, #2c3e50, #1a2a3a);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .setup-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .first-innings-summary {
+            background: #fef3c7;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .first-innings-summary h3 {
+            color: #92400e;
+            font-size: 14px;
+        }
+
+        .score-box {
+            font-size: 24px;
+            font-weight: bold;
+            color: #78350f;
+        }
+
+        .target-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .target-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .players-form {
+            padding: 20px;
+        }
+
+        .player-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            overflow: hidden;
+        }
+
+        .striker-card { border-left-color: #2ecc71; }
+        .nonstriker-card { border-left-color: #3498db; }
+        .bowler-card { border-left-color: #e74c3c; }
+
+        .card-header {
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            color: #2d3748;
+        }
+
+        .role-badge {
+            background: #edf2f7;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-wrapper">
+        <div class="setup-container">
+            <div class="setup-header">
+                <div class="header-icon">🏏</div>
+                <h1>Second Innings Setup</h1>
+                <p style="font-size: 12px; margin-top: 5px;">Select players to chase the target</p>
+            </div>
+
+            <div class="first-innings-summary">
+                <h3>📊 First Innings Score</h3>
+                <div class="score-box">
+                    {{ match.first_innings_runs }}/{{ match.first_innings_wickets }} ({{ match.first_innings_overs }})
+                </div>
+            </div>
+
+            <div class="target-card">
+                <div>Target to Win</div>
+                <div class="target-value">{{ match.target }} runs</div>
+                <div style="font-size: 12px; margin-top: 8px;">{{ match.batting_team }} needs {{ match.target }} runs to win</div>
+            </div>
+
+            <form method="POST" class="players-form" action="/match/second-innings/{{ match.match_id }}">
+                <div class="player-card striker-card">
+                    <div class="card-header">
+                        <span style="font-size: 24px;">🏃</span>
+                        <h2>Striker</h2>
+                        <div class="role-badge">On Strike</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="input-wrapper">
+                            <input type="text" name="striker" placeholder="Enter batsman name" required>
+                        </div>
+                        <div class="input-hint">Will face the first ball</div>
+                    </div>
+                </div>
+
+                <div class="player-card nonstriker-card">
+                    <div class="card-header">
+                        <span style="font-size: 24px;">🔄</span>
+                        <h2>Non-striker</h2>
+                        <div class="role-badge">At Other End</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="input-wrapper">
+                            <input type="text" name="non_striker" placeholder="Enter batsman name" required>
+                        </div>
+                        <div class="input-hint">Will be at non-striker's end</div>
+                    </div>
+                </div>
+
+                <div class="player-card bowler-card">
+                    <div class="card-header">
+                        <span style="font-size: 24px;">🎯</span>
+                        <h2>Opening bowler</h2>
+                        <div class="role-badge">First Over</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="input-wrapper">
+                            <input type="text" name="opening_bowler" placeholder="Enter bowler name" required>
+                        </div>
+                        <div class="input-hint">Will bowl the first over</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Start Second Innings</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        console.log('Second Innings Setup Page Loaded');
+        console.log('Match ID:', '{{ match.match_id }}');
+        
+        document.querySelector('form').addEventListener('submit', function(e) {
+            console.log('Form submitted');
+            const striker = document.querySelector('[name="striker"]').value.trim();
+            const nonStriker = document.querySelector('[name="non_striker"]').value.trim();
+            const bowler = document.querySelector('[name="opening_bowler"]').value.trim();
+            
+            console.log('Striker:', striker);
+            console.log('Non-striker:', nonStriker);
+            console.log('Bowler:', bowler);
+            
+            if (!striker || !nonStriker || !bowler) {
+                e.preventDefault();
+                alert('Please fill in all player names');
+                return false;
+            }
+            
+            if (striker === nonStriker) {
+                e.preventDefault();
+                alert('Striker and non-striker cannot be the same player!');
+                return false;
+            }
+            
+            console.log('Form validation passed, submitting...');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Live Scoreboard - Cricket Scorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .scoreboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .logo h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-home, .btn-refresh {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn-home {
+            background: #f1f5f9;
+            color: #475569;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-refresh {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-home:hover, .btn-refresh:hover {
+            transform: translateY(-2px);
+        }
+        /* Match selector */
+        .match-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+        .match-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Main scorecard */
+        .scorecard {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .match-header {
+            background: linear-gradient(135deg, #2c3e50, #1a2a3a);
+            color: white;
+            padding: 20px 25px;
+            text-align: center;
+        }
+        .match-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.live {
+            background: #2ecc71;
+            animation: pulse 1.5s infinite;
+        }
+        .status.completed {
+            background: #95a5a6;
+        }
+        /* Current score */
+        .current-score {
+            padding: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .current-score-large {
+            font-size: 56px;
+            font-weight: 800;
+        }
+        .current-score-large .runs { color: #2c3e50; }
+        .current-score-large .wickets { color: #e74c3c; }
+        .current-score-large .overs { font-size: 24px; color: #94a3b8; }
+        /* Innings container - now with 3 columns on large screens */
+        .innings-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            padding: 25px;
+            background: #f8fafc;
+        }
+        .innings-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .innings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .innings-title {
+            background: #f1f5f9;
+            padding: 12px 20px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .team-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .batting-badge {
+            background: #2ecc71;
+            color: white;
+        }
+        .bowling-badge {
+            background: #3498db;
+            color: white;
+        }
+        .score-display {
+            padding: 20px;
+            text-align: center;
+        }
+        .score-large {
+            font-size: 32px;
+            font-weight: 800;
+        }
+        .score-large .runs { color: #2c3e50; }
+        .score-large .wickets { color: #e74c3c; }
+        .overs-text {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 5px;
+        }
+        .target-info {
+            margin-top: 8px;
+            background: #fef9e3;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #92400e;
+            display: inline-block;
+        }
+        .stats-section {
+            padding: 15px 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .stats-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .player-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .player-stats {
+            color: #4a5568;
+        }
+        .striker-mark {
+            color: #f59e0b;
+            margin-left: 3px;
+        }
+        .out-mark {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+        /* Tabs for full scorecard */
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+        }
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        .full-scorecard {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .score-table th,
+        .score-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .score-table th {
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .extras-box, .fow-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .recent-balls {
+            background: #fef9e3;
+            padding: 15px 20px;
+            margin: 15px;
+            border-radius: 12px;
+        }
+        .balls-list {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: #92400e;
+        }
+        .loading, .no-matches {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            animation: spin 1s linear infinite;
+        }
+        .no-matches-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .start-match-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        .error-details {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #e74c3c;
+            background: #fee;
+            padding: 10px;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        .yet-to-bat {
+            padding: 40px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+        .yet-to-bat-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .yet-to-bat-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+        .yet-to-bat-sub {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+        /* Previous innings highlight badge */
+        .prev-innings-badge {
+            background: #f59e0b;
+            color: #2d3748;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (max-width: 1100px) {
+            .innings-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 700px) {
+            .innings-container {
+                grid-template-columns: 1fr;
+            }
+            .current-score-large {
+                font-size: 40px;
+            }
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scoreboard-container">
+        <div class="header">
+            <div class="logo">
+                <h1>🏏 Cricket Scorer Pro</h1>
+            </div>
+            <div class="nav-buttons">
+                <a href="/" class="btn-home">← Back to Home</a>
+                <button onclick="refreshScoreboard()" class="btn-refresh">🔄 Refresh</button>
+            </div>
+        </div>
+        <div id="scoreboardContent">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading live scores...</p>
+            </div>
+        </div>
+        <div class="footer">
+            Auto-refreshes every 5 seconds
+        </div>
+    </div>
+    <script>
+        let currentMatchId = null;
+        let currentTab = 'batting';
+        let refreshInterval;
+        let matchesData = [];
+        
+        async function loadScoreboard() {
+            try {
+                const response = await fetch('/api/active-matches');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log('Scoreboard data:', data);
+                if (!Array.isArray(data)) {
+                    throw new Error('Server did not return an array');
+                }
+                matchesData = data;
+                if (matchesData.length === 0) {
+                    document.getElementById('scoreboardContent').innerHTML = `
+                        <div class="no-matches">
+                            <div class="no-matches-icon">🏏</div>
+                            <h3>No Active Matches</h3>
+                            <p>Start a new match from the home page.</p>
+                            <button onclick="location.href='/match/setup'" class="start-match-btn">Start New Match</button>
+                        </div>
+                    `;
+                    return;
+                }
+                if (!currentMatchId) currentMatchId = matchesData[0].match_id;
+                renderScoreboard();
+            } catch (error) {
+                console.error('Scoreboard error:', error);
+                document.getElementById('scoreboardContent').innerHTML = `
+                    <div class="no-matches">
+                        <div class="no-matches-icon">⚠️</div>
+                        <h3>Unable to Load Scores</h3>
+                        <p>${error.message}</p>
+                        <div class="error-details">
+                            Check that the server is running and the match exists.<br>
+                            Open browser console (F12) for more details.
+                        </div>
+                        <button onclick="loadScoreboard()" class="start-match-btn">Retry</button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Helper to render an innings card (reusable for 1st, 2nd and PREVIOUS innings)
+        function renderInningsCard(title, battingTeam, bowlingTeam, inningsData, isCurrent, showTarget = false, targetValue = null) {
+            if (!inningsData || (!inningsData.runs && inningsData.runs !== 0 && !inningsData.batsmen)) {
+                return `
+                    <div class="innings-card">
+                        <div class="innings-title">
+                            <span>${title}</span>
+                            <div>
+                                <span class="team-badge batting-badge">Bat: ${battingTeam}</span>
+                                <span class="team-badge bowling-badge">Bowl: ${bowlingTeam}</span>
+                            </div>
+                        </div>
+                        <div class="yet-to-bat" style="padding: 30px 20px;">
+                            <div class="yet-to-bat-icon">📋</div>
+                            <div class="yet-to-bat-text">Innings not started</div>
+                            <div class="yet-to-bat-sub">Data will appear here</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            const runs = inningsData.runs !== undefined ? inningsData.runs : 0;
+            const wickets = inningsData.wickets !== undefined ? inningsData.wickets : 0;
+            const overs = inningsData.overs || '0.0';
+            const batsmen = inningsData.batsmen || [];
+            const bowlers = inningsData.bowlers || [];
+            
+            return `
+                <div class="innings-card">
+                    <div class="innings-title">
+                        <span>${title} ${isCurrent ? '<span style="color:#2ecc71;font-size:11px;">(Current)</span>' : ''}</span>
+                        <div>
+                            <span class="team-badge batting-badge">Bat: ${battingTeam}</span>
+                            <span class="team-badge bowling-badge">Bowl: ${bowlingTeam}</span>
+                        </div>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-large">
+                            <span class="runs">${runs}</span>
+                            <span class="wickets">/${wickets}</span>
+                        </div>
+                        <div class="overs-text">${overs} overs</div>
+                        ${showTarget && targetValue ? `<div class="target-info">Target: ${targetValue}</div>` : ''}
+                    </div>
+                    ${batsmen.length > 0 ? `
+                    <div class="stats-section">
+                        <div class="stats-title">🏏 BATTERS</div>
+                        <div class="players-list">
+                            ${batsmen.slice(0, 4).map(b => `
+                                <div class="player-row">
+                                    <span class="player-name">${b.name}${b.is_striker ? '<span class="striker-mark">*</span>' : ''}${b.is_out ? '<span class="out-mark">(OUT)</span>' : ''}</span>
+                                    <span class="player-stats">${b.runs} (${b.balls}) • ${b.fours}4s ${b.sixes}6s • SR: ${b.sr}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : '<div class="stats-section"><div class="stats-title">🏏 BATTERS</div><div class="players-list"><div class="player-row">No batting data yet</div></div></div>'}
+                    ${bowlers.length > 0 ? `
+                    <div class="stats-section">
+                        <div class="stats-title">🎯 BOWLERS</div>
+                        <div class="players-list">
+                            ${bowlers.slice(0, 3).map(b => `
+                                <div class="player-row">
+                                    <span class="player-name">${b.name}</span>
+                                    <span class="player-stats">${b.overs}-${b.maidens}-${b.runs}-${b.wickets} • Econ: ${b.economy}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        function renderScoreboard() {
+            const match = matchesData.find(m => m.match_id === currentMatchId);
+            if (!match) return;
+            
+            const isFirstInnings = match.current_innings === 1;
+            const isSecondInnings = match.current_innings === 2;
+            const isCompleted = match.status === 'Completed';
+            
+            // Prepare first innings data (always exists either as current first or stored first_innings)
+            let firstInningsData;
+            if (isFirstInnings) {
+                firstInningsData = {
+                    runs: match.runs,
+                    wickets: match.wickets,
+                    overs: match.overs,
+                    batsmen: match.batsmen,
+                    bowlers: match.bowlers,
+                    extras: match.extras
+                };
+            } else {
+                firstInningsData = match.first_innings ? { ...match.first_innings } : null;
+            }
+            
+            // Prepare second innings data (if in progress or completed)
+            let secondInningsData = null;
+            if (isSecondInnings || isCompleted) {
+                if (isSecondInnings) {
+                    secondInningsData = {
+                        runs: match.runs,
+                        wickets: match.wickets,
+                        overs: match.overs,
+                        batsmen: match.batsmen,
+                        bowlers: match.bowlers,
+                        extras: match.extras,
+                        target: match.target
+                    };
+                } else if (isCompleted && match.second_innings) {
+                    // For completed matches, we may have second innings stored
+                    secondInningsData = match.second_innings;
+                } else if (isCompleted && !match.second_innings && match.first_innings) {
+                    // Sometimes second innings data might be embedded differently - try to extract from first_innings if second missing
+                    secondInningsData = null;
+                }
+            }
+            
+            // IMPORTANT: For PREVIOUS INNINGS (the one that is completed when we are in second innings)
+            // If we are currently in 2nd innings, the 1st innings is already completed - we already have firstInningsData.
+            // But to show "Previous Innings" explicitly, we will add a third card ONLY when in 2nd innings,
+            // showing the 1st innings as previous. If match is completed, we show both innings as normal.
+            // For clarity: we'll always show 1st innings card, 2nd innings card, and if in 2nd innings we add a "Previous Innings" 
+            // as an additional card? Actually better: we already have 1st innings card. To emphasize previous data, we can highlight it.
+            // But the user requested "show previous inning data in scoreboard" - we already show both innings side by side.
+            // To enhance, we'll add a clear "Previous Innings" label on the first innings card when second innings is active.
+            
+            const team1 = match.team1;
+            const team2 = match.team2;
+            
+            // Determine batting/bowling for each innings
+            const firstInningsBatting = team1;
+            const firstInningsBowling = team2;
+            const secondInningsBatting = team2;
+            const secondInningsBowling = team1;
+            
+            // Build the three-card layout: 1st Innings (or Previous), 2nd Innings (Current or Completed), and a detailed Previous Innings stats card if needed
+            // But to satisfy "show previous inning data" clearly, we'll make sure the first innings card shows full details even when second is ongoing.
+            // The first innings card already contains batsmen, bowlers etc. That IS the previous inning data when second is active.
+            // So we are good. However we'll add a visual indicator that it's the previous innings when in second innings.
+            
+            const firstInningsTitle = (isSecondInnings || (isCompleted && !isFirstInnings)) ? '📜 1st Innings (Previous)' : '🏏 1st Innings';
+            const secondInningsTitle = (isSecondInnings ? '⚡ 2nd Innings (Current)' : (isCompleted ? '🏆 2nd Innings' : '🎯 2nd Innings'));
+            
+            // For completed matches, ensure both innings data is shown properly
+            let showFirstTarget = false;
+            let firstTargetVal = null;
+            if (isCompleted && secondInningsData && secondInningsData.target) {
+                // For completed, we can show target on first if needed but not necessary
+            }
+            
+            const firstCardHtml = renderInningsCard(
+                firstInningsTitle, 
+                firstInningsBatting, 
+                firstInningsBowling, 
+                firstInningsData, 
+                isFirstInnings,
+                false,
+                null
+            );
+            
+            let secondCardHtml = '';
+            if (secondInningsData) {
+                secondCardHtml = renderInningsCard(
+                    secondInningsTitle,
+                    secondInningsBatting,
+                    secondInningsBowling,
+                    secondInningsData,
+                    isSecondInnings,
+                    true,
+                    secondInningsData.target
+                );
+            } else {
+                secondCardHtml = `
+                    <div class="innings-card">
+                        <div class="innings-title">
+                            <span>${secondInningsTitle}</span>
+                            <div>
+                                <span class="team-badge batting-badge">Bat: ${secondInningsBatting}</span>
+                                <span class="team-badge bowling-badge">Bowl: ${secondInningsBowling}</span>
+                            </div>
+                        </div>
+                        <div class="yet-to-bat">
+                            <div class="yet-to-bat-icon">🏏</div>
+                            <div class="yet-to-bat-text">Yet to bat</div>
+                            <div class="yet-to-bat-sub">Waiting for 1st innings to complete</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Create a third card for detailed previous innings stats (extra emphasis on previous inning data)
+            // This will show fall of wickets, extras, full batting order if available, giving more context for previous inning.
+            let previousInningsDetailCard = '';
+            if (isSecondInnings && firstInningsData && firstInningsData.runs !== undefined) {
+                // Build a detailed extras/FOW card for previous innings
+                const extras = firstInningsData.extras || { total: 0, wd: 0, nb: 0, b: 0, lb: 0 };
+                const fow = match.first_innings_fow || match.fall_of_wickets_prev || '';
+                const batsmenFull = firstInningsData.batsmen || [];
+                previousInningsDetailCard = `
+                    <div class="innings-card" style="background: #fef9e6; border-left: 4px solid #f59e0b;">
+                        <div class="innings-title" style="background: #fff3e0;">
+                            <span>📋 Previous Innings Details (${firstInningsBatting})</span>
+                            <span class="prev-innings-badge">Completed</span>
+                        </div>
+                        <div class="stats-section">
+                            <div class="stats-title">🏏 Full Batting Summary</div>
+                            <div class="players-list">
+                                ${batsmenFull.length > 0 ? batsmenFull.map(b => `
+                                    <div class="player-row">
+                                        <span class="player-name">${b.name}${b.is_out ? ' (OUT)' : ''}</span>
+                                        <span class="player-stats">${b.runs} (${b.balls}) • ${b.fours}4s ${b.sixes}6s • SR: ${b.sr}</span>
+                                    </div>
+                                `).join('') : '<div class="player-row">No batting data recorded</div>'}
+                            </div>
+                        </div>
+                        <div class="stats-section">
+                            <div class="stats-title">📊 Extras & Fall of Wickets</div>
+                            <div class="extras-box" style="margin-top:0;">
+                                <strong>Extras:</strong> ${extras.total || 0} 
+                                (WD: ${extras.wd || 0}, NB: ${extras.nb || 0}, B: ${extras.b || 0}, LB: ${extras.lb || 0})
+                            </div>
+                            ${fow ? `<div class="fow-box" style="margin-top:12px;"><strong>📋 Fall of Wickets:</strong> ${fow}</div>` : (match.fall_of_wickets && !isSecondInnings ? `<div class="fow-box"><strong>📋 Fall of Wickets:</strong> ${match.fall_of_wickets}</div>` : '<div style="font-size:12px; color:#94a3b8; margin-top:8px;">No FOW data available</div>')}
+                        </div>
+                    </div>
+                `;
+            } else if (isCompleted && firstInningsData && secondInningsData) {
+                // For completed matches, show first innings details as previous
+                const extras = firstInningsData.extras || { total: 0, wd: 0, nb: 0, b: 0, lb: 0 };
+                const batsmenFull = firstInningsData.batsmen || [];
+                previousInningsDetailCard = `
+                    <div class="innings-card" style="background: #f1f5f9;">
+                        <div class="innings-title" style="background: #e6f0ff;">
+                            <span>📊 1st Innings Complete (${firstInningsBatting})</span>
+                        </div>
+                        <div class="stats-section">
+                            <div class="stats-title">🏏 Batting Card</div>
+                            <div class="players-list">
+                                ${batsmenFull.length > 0 ? batsmenFull.map(b => `
+                                    <div class="player-row">
+                                        <span class="player-name">${b.name}</span>
+                                        <span class="player-stats">${b.runs} (${b.balls}) • ${b.fours}4s ${b.sixes}6s</span>
+                                    </div>
+                                `).join('') : '<div>No data</div>'}
+                            </div>
+                        </div>
+                        <div class="stats-section">
+                            <div class="stats-title">📊 Extras</div>
+                            <div>Total: ${extras.total || 0} (WD:${extras.wd||0} NB:${extras.nb||0})</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Build the three-column layout
+            let inningsColumnsHtml = `
+                <div class="innings-container">
+                    ${firstCardHtml}
+                    ${secondCardHtml}
+            `;
+            
+            if (previousInningsDetailCard) {
+                inningsColumnsHtml += previousInningsDetailCard;
+            } else {
+                // If no previous detail card, add a placeholder for balance
+                inningsColumnsHtml += `<div class="innings-card" style="opacity:0.8;"><div class="innings-title"><span>📌 Innings Summary</span></div><div class="yet-to-bat" style="padding:20px;"><div class="yet-to-bat-text">Select match to view previous innings details</div></div></div>`;
+            }
+            inningsColumnsHtml += `</div>`;
+            
+            // Build recent balls and other sections
+            const recentBallsHtml = (match.recent_balls && match.recent_balls !== '-') ? `
+                <div class="recent-balls">
+                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #92400e;">⚡ Recent Balls</div>
+                    <div class="balls-list">${match.recent_balls}</div>
+                </div>
+            ` : '';
+            
+            const currentScoreHtml = `
+                <div class="current-score">
+                    <div class="current-score-large">
+                        <span class="runs">${match.runs}</span>
+                        <span class="wickets">/${match.wickets}</span>
+                        <span class="overs">(${match.overs})</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        ${match.batting_team} batting | ${match.bowling_team} bowling
+                    </div>
+                    ${match.target ? `<div style="margin-top: 8px; color: #e67e22; font-weight: 500;">Target: ${match.target} • Need: ${match.target - match.runs} runs</div>` : ''}
+                </div>
+            `;
+            
+            const html = `
+                <div class="match-selector">
+                    <select class="match-select" onchange="changeMatch(this.value)">
+                        ${matchesData.map(m => `
+                            <option value="${m.match_id}" ${m.match_id === currentMatchId ? 'selected' : ''}>
+                                ${m.team1} vs ${m.team2} ${m.status === 'Live' ? '🔴 LIVE' : '✅ COMPLETED'}
+                            </option>
+                        `).join('')}
+                    </select>
+                </div>
+                <div class="scorecard">
+                    <div class="match-header">
+                        <h2>${match.team1} vs ${match.team2}</h2>
+                        <span class="status ${match.status === 'Live' ? 'live' : 'completed'}">
+                            ${match.status === 'Live' ? '● LIVE' : 'COMPLETED'}
+                        </span>
+                    </div>
+                    ${currentScoreHtml}
+                    ${inningsColumnsHtml}
+                    <div class="tabs">
+                        <button class="tab ${currentTab === 'batting' ? 'active' : ''}" onclick="switchTab('batting')">🏏 Batting Card</button>
+                        <button class="tab ${currentTab === 'bowling' ? 'active' : ''}" onclick="switchTab('bowling')">🎯 Bowling Card</button>
+                        <button class="tab ${currentTab === 'prev_stats' ? 'active' : ''}" onclick="switchTab('prev_stats')">📜 Previous Innings Stats</button>
+                    </div>
+                    <div class="full-scorecard">
+                        ${renderFullScorecardContent(match, firstInningsData, secondInningsData, isSecondInnings, isCompleted)}
+                    </div>
+                    ${recentBallsHtml}
+                </div>
+            `;
+            document.getElementById('scoreboardContent').innerHTML = html;
+        }
+        
+        function renderFullScorecardContent(match, firstInningsData, secondInningsData, isSecondInnings, isCompleted) {
+            if (currentTab === 'prev_stats') {
+                // Show detailed previous innings (1st innings) data
+                const prevData = firstInningsData;
+                if (!prevData || (!prevData.batsmen && !prevData.bowlers)) {
+                    return '<div class="extras-box">No previous innings data available yet.</div>';
+                }
+                const batsmen = prevData.batsmen || [];
+                const bowlers = prevData.bowlers || [];
+                const extras = prevData.extras || { total: 0, wd: 0, nb: 0, b: 0, lb: 0 };
+                return `
+                    <h3 style="margin-bottom:15px;">📜 Previous Innings (${match.team1}) - Full Scorecard</h3>
+                    <table class="score-table">
+                        <thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+                        <tbody>${batsmen.map(b => `<tr><td><strong>${b.name}</strong>${b.is_out ? ' (OUT)' : ''}</td><td>${b.runs}</td><td>${b.balls}</td><td>${b.fours}</td><td>${b.sixes}</td><td>${b.sr}</td></tr>`).join('')}</tbody>
+                    </table>
+                    <div class="extras-box"><strong>Extras:</strong> ${extras.total} (WD:${extras.wd||0}, NB:${extras.nb||0}, B:${extras.b||0}, LB:${extras.lb||0})</div>
+                    <h3 style="margin:20px 0 15px;">🎯 Bowling</h3>
+                    <table class="score-table"><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+                    <tbody>${bowlers.map(b => `<tr><td><strong>${b.name}</strong></td><td>${b.overs}</td><td>${b.maidens}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${b.economy}</td></tr>`).join('')}</tbody></table>
+                `;
+            }
+            const currentInningsData = (isSecondInnings || isCompleted) ? (secondInningsData || firstInningsData) : firstInningsData;
+            if (!currentInningsData) return '<div class="extras-box">No data available</div>';
+            if (currentTab === 'batting') {
+                const batsmen = currentInningsData.batsmen || [];
+                const extras = currentInningsData.extras || null;
+                if (!batsmen.length) return '<div class="extras-box">No batting data available</div>';
+                return `
+                    <table class="score-table"><thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+                    <tbody>${batsmen.map(b => `<tr><td><strong>${b.name}</strong>${b.is_striker ? '*' : ''}${b.is_out ? '(OUT)' : ''}</td><td>${b.runs}</td><td>${b.balls}</td><td>${b.fours}</td><td>${b.sixes}</td><td>${b.sr}</td></tr>`).join('')}</tbody></table>
+                    ${extras ? `<div class="extras-box"><strong>Extras:</strong> ${extras.total || 0}</div>` : ''}
+                    ${match.fall_of_wickets ? `<div class="fow-box"><strong>📋 Fall of Wickets:</strong> ${match.fall_of_wickets}</div>` : ''}
+                `;
+            } else {
+                const bowlers = currentInningsData.bowlers || [];
+                if (!bowlers.length) return '<div class="extras-box">No bowling data available</div>';
+                return `<table class="score-table"><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+                <tbody>${bowlers.map(b => `<tr><td><strong>${b.name}</strong></td><td>${b.overs}</td><td>${b.maidens}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${b.economy}</td></tr>`).join('')}</tbody></table>`;
+            }
+        }
+        
+        function changeMatch(matchId) {
+            currentMatchId = matchId;
+            currentTab = 'batting';
+            renderScoreboard();
+        }
+        function switchTab(tab) {
+            currentTab = tab;
+            renderScoreboard();
+        }
+        function refreshScoreboard() {
+            loadScoreboard();
+        }
+        loadScoreboard();
+        refreshInterval = setInterval(loadScoreboard, 1000);
+    </script>
+</body>
+</html>

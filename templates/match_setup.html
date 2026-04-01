@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Setup</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { background: white; border-radius: 20px; padding: 30px; width: 400px; max-width: 90%; }
+        h1 { text-align: center; margin-bottom: 30px; color: #2c3e50; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #4a5568; }
+        input, select { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; }
+        .radio-group { display: flex; gap: 20px; margin-top: 5px; }
+        .radio-group label { display: inline; font-weight: normal; }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .back { background: #95a5a6; margin-top: 10px; }
+        .format-buttons { display: flex; gap: 10px; margin-top: 5px; }
+        .format-btn { background: #edf2f7; color: #4a5568; padding: 5px; font-size: 12px; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏏 Match Setup</h1>
+        <form method="POST">
+            <div class="form-group">
+                <label>Host Team</label>
+                <input type="text" name="host_team" required placeholder="e.g., CSK">
+            </div>
+            <div class="form-group">
+                <label>Visitor Team</label>
+                <input type="text" name="visitor_team" required placeholder="e.g., RCB">
+            </div>
+            <div class="form-group">
+                <label>Toss won by?</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="toss_winner" value="host" required> Host Team</label>
+                    <label><input type="radio" name="toss_winner" value="visitor" required> Visitor Team</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Opted to?</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="toss_decision" value="bat" required> Bat</label>
+                    <label><input type="radio" name="toss_decision" value="bowl" required> Bowl</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Overs</label>
+                <input type="number" name="overs" value="16" min="1" max="50">
+                <div class="format-buttons">
+                    <button type="button" class="format-btn" onclick="setOvers(6)">T10</button>
+                    <button type="button" class="format-btn" onclick="setOvers(16)">T16</button>
+                    <button type="button" class="format-btn" onclick="setOvers(20)">T20</button>
+                    <button type="button" class="format-btn" onclick="setOvers(50)">ODI</button>
+                </div>
+            </div>
+            <button type="submit">Start Match</button>
+        </form>
+        <button class="back" onclick="location.href='/'">Back</button>
+    </div>
+    <script> function setOvers(overs) { document.querySelector('[name="overs"]').value = overs; } </script>
+</body>
+</html>

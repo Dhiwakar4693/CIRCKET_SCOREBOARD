@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Live Match - Cricket Scorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .live-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .live-container {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .match-header {
+            background: linear-gradient(135deg, #2c3e50, #1a2a3a);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .match-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .match-status-badge {
+            display: inline-block;
+            background: #2ecc71;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+        }
+
+        .scorecard-main {
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .innings-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .innings-info h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .crr-display {
+            font-size: 15px;
+            font-weight: 600;
+            color: #667eea;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .team-score-large {
+            text-align: center;
+            font-size: 56px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .team-score-large .runs { color: #2c3e50; }
+        .team-score-large .wickets { color: #e74c3c; }
+        .team-score-large .overs { font-size: 24px; color: #94a3b8; margin-left: 10px; }
+
+        .target-info {
+            text-align: center;
+            margin-top: 12px;
+            padding: 10px;
+            background: #fef9e3;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #92400e;
+        }
+
+        .stats-section {
+            margin: 20px;
+        }
+
+        .stats-table, .bowler-stats {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .stats-header {
+            display: grid;
+            background: #f1f5f9;
+            padding: 14px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #64748b;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stats-row {
+            display: grid;
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .stats-row:last-child {
+            border-bottom: none;
+        }
+
+        .stats-table .stats-header,
+        .stats-table .stats-row {
+            grid-template-columns: 2fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr;
+        }
+
+        .bowler-stats .stats-header,
+        .bowler-stats .stats-row {
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+        }
+
+        .striker-row {
+            background: #fef9e3;
+        }
+
+        .striker-indicator {
+            color: #f59e0b;
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .this-over-section {
+            margin: 20px;
+            padding: 15px 20px;
+            background: #fef9e3;
+            border-radius: 16px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .this-over-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .over-balls-display {
+            font-size: 20px;
+            font-weight: 600;
+            font-family: monospace;
+            letter-spacing: 5px;
+            color: #2d3748;
+        }
+
+        .control-buttons {
+            padding: 0 20px 20px 20px;
+        }
+
+        .extra-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ctrl-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .ctrl-btn:active { transform: scale(0.97); }
+
+        .wide-btn { background: #f39c12; color: white; }
+        .noball-btn { background: #e67e22; color: white; }
+        .byes-btn { background: #3498db; color: white; }
+        .legbyes-btn { background: #9b59b6; color: white; }
+        .wicket-btn { background: #e74c3c; color: white; box-shadow: 0 2px 8px rgba(231,76,60,0.3); }
+        .retire-btn { background: #95a5a6; color: white; }
+        .swap-btn { background: #1abc9c; color: white; }
+
+        .run-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .run-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .run-btn:active { transform: scale(0.97); }
+
+        .undo-btn { background: #e74c3c; color: white; font-size: 14px; }
+        .run0 { background: #95a5a6; color: white; }
+        .run1, .run2, .run3, .run5 { background: #2ecc71; color: white; }
+        .run4 { background: #3498db; color: white; }
+        .run6 { background: #f1c40f; color: white; }
+
+        .partnership-section {
+            margin: 20px;
+            padding: 15px 20px;
+            background: #e8f5e9;
+            border-radius: 16px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .partnership-section h3 {
+            display: inline;
+            font-size: 14px;
+            font-weight: 600;
+            color: #27ae60;
+            margin-right: 10px;
+        }
+
+        .partnership-section span {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .ball-history-section {
+            margin: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+
+        .ball-history-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 12px;
+        }
+
+        .ball-history-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-ball {
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: monospace;
+        }
+
+        .history-ball.normal { background: #e8f5e9; color: #27ae60; border-left: 3px solid #27ae60; }
+        .history-ball.wicket { background: #ffebee; color: #e74c3c; border-left: 3px solid #e74c3c; }
+        .history-ball.extra { background: #fff3e0; color: #f39c12; border-left: 3px solid #f39c12; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover { color: #e74c3c; }
+
+        .modal-message {
+            background: #fef9e3;
+            padding: 12px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            text-align: center;
+            color: #92400e;
+        }
+
+        .wicket-modal {
+            max-width: 600px;
+        }
+
+        .wicket-types-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .wicket-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .wicket-option:hover {
+            border-color: #667eea;
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .wicket-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+        }
+
+        .wicket-icon {
+            font-size: 32px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        .wicket-info {
+            flex: 1;
+        }
+
+        .wicket-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #2d3748;
+        }
+
+        .wicket-desc {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        .fielder-input {
+            margin: 15px 0;
+            padding: 15px;
+            background: #fef9e3;
+            border-radius: 12px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .fielder-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #92400e;
+        }
+
+        .fielder-input input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #fde68a;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .wicket-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-confirm-wicket {
+            flex: 2;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 12px rgba(39,174,96,0.3);
+        }
+
+        .btn-confirm-wicket:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39,174,96,0.4);
+        }
+
+        .btn-confirm-wicket:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel-wicket {
+            flex: 1;
+            padding: 14px 20px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-cancel-wicket:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            font-size: 18px;
+        }
+
+        .run-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .run-option {
+            padding: 12px;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .run-option:hover {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .run-option.selected {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-confirm, .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .team-score-large { font-size: 42px; }
+            .wicket-types-grid { grid-template-columns: 1fr; }
+            .wicket-actions { flex-direction: column; }
+            .ctrl-btn { min-width: 55px; font-size: 10px; }
+            .run-btn { padding: 12px; font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="live-wrapper">
+        <div class="live-container">
+            <div class="match-header">
+                <div class="match-title">
+                    <h1 id="matchTitle">{{ match.host_team }} vs {{ match.visitor_team }}</h1>
+                    <div class="match-status-badge" id="matchStatus">Live</div>
+                </div>
+            </div>
+            
+            <div class="scorecard-main">
+                <div class="innings-info">
+                    <h2 id="inningsInfo">{{ match.batting_team }}, 1st inning</h2>
+                    <div class="crr-display">CRR: <span id="crr">0.00</span></div>
+                </div>
+                <div class="team-score-large">
+                    <span class="runs" id="runs">0</span>
+                    <span class="wickets" id="wickets">0</span>
+                    <span class="overs" id="overs">(0.0)</span>
+                </div>
+                <div id="targetInfo" class="target-info"></div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="stats-table">
+                    <div class="stats-header">
+                        <div>Batsman</div><div>R</div><div>B</div><div>4s</div><div>6s</div><div>SR</div>
+                    </div>
+                    <div class="stats-row striker-row">
+                        <div><span id="strikerName" class="player-name">-</span><span class="striker-indicator">*</span></div>
+                        <div id="strikerRuns">0</div><div id="strikerBalls">0</div>
+                        <div id="strikerFours">0</div><div id="strikerSixes">0</div><div id="strikerSR">0.00</div>
+                    </div>
+                    <div class="stats-row">
+                        <div><span id="nonStrikerName" class="player-name">-</span></div>
+                        <div id="nonStrikerRuns">0</div><div id="nonStrikerBalls">0</div>
+                        <div id="nonStrikerFours">0</div><div id="nonStrikerSixes">0</div><div id="nonStrikerSR">0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="bowler-stats">
+                    <div class="stats-header">
+                        <div>Bowler</div><div>O</div><div>M</div><div>R</div><div>W</div><div>ER</div>
+                    </div>
+                    <div class="stats-row">
+                        <div><span id="bowlerName" class="player-name">-</span></div>
+                        <div id="bowlerOvers">0.0</div><div id="bowlerMaidens">0</div>
+                        <div id="bowlerRuns">0</div><div id="bowlerWickets">0</div><div id="bowlerER">0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="this-over-section">
+                <h3>📊 This Over</h3>
+                <div id="currentOver" class="over-balls-display">-</div>
+            </div>
+            
+            <div class="control-buttons">
+                <div class="extra-buttons">
+                    <button onclick="addWide()" class="ctrl-btn wide-btn">Wide</button>
+                    <button onclick="showNoBallModal()" class="ctrl-btn noball-btn">No Ball</button>
+                    <button onclick="addExtra('byes')" class="ctrl-btn byes-btn">Byes</button>
+                    <button onclick="addExtra('leg_byes')" class="ctrl-btn legbyes-btn">Leg Byes</button>
+                    <button onclick="prepareWicket()" class="ctrl-btn wicket-btn">🪃 Wicket</button>
+                    <button onclick="retireBatsman()" class="ctrl-btn retire-btn">Retire</button>
+                    <button onclick="swapBatsmen()" class="ctrl-btn swap-btn">Swap</button>
+                </div>
+                <div class="run-buttons">
+                    <button onclick="undo()" class="run-btn undo-btn">↩ Undo</button>
+                    <button onclick="addRuns(0)" class="run-btn run0">0</button>
+                    <button onclick="addRuns(1)" class="run-btn run1">1</button>
+                    <button onclick="addRuns(2)" class="run-btn run2">2</button>
+                    <button onclick="addRuns(3)" class="run-btn run3">3</button>
+                    <button onclick="addRuns(4)" class="run-btn run4">4</button>
+                    <button onclick="addRuns(5)" class="run-btn run5">5</button>
+                    <button onclick="addRuns(6)" class="run-btn run6">6</button>
+                </div>
+            </div>
+            
+            <div class="partnership-section">
+                <h3>🤝 Partnership:</h3>
+                <span id="partnershipRuns">0</span>
+                <span>(</span>
+                <span id="partnershipBalls">0</span>
+                <span>)</span>
+            </div>
+            
+            <div class="ball-history-section">
+                <h3>📋 Recent Balls</h3>
+                <div id="ballHistory" class="ball-history-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="noBallModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎯 No Ball!</h2>
+                <button class="modal-close" onclick="closeNoBallModal()">&times;</button>
+            </div>
+            <p class="modal-message">Select how many runs were scored off this delivery</p>
+            <div class="run-options" id="noBallRunOptions">
+                <button onclick="selectNoBallRuns(0)" class="run-option">0</button>
+                <button onclick="selectNoBallRuns(1)" class="run-option">1</button>
+                <button onclick="selectNoBallRuns(2)" class="run-option">2</button>
+                <button onclick="selectNoBallRuns(3)" class="run-option">3</button>
+                <button onclick="selectNoBallRuns(4)" class="run-option">4</button>
+                <button onclick="selectNoBallRuns(5)" class="run-option">5</button>
+                <button onclick="selectNoBallRuns(6)" class="run-option">6</button>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="confirmNoBall()" class="btn-confirm">Confirm</button>
+                <button onclick="closeNoBallModal()" class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="wicketModal" class="modal">
+        <div class="modal-content wicket-modal">
+            <div class="modal-header">
+                <h2>🪃 How did the batsman get out?</h2>
+                <button class="modal-close" onclick="closeWicketModal()">&times;</button>
+            </div>
+            <p id="wicketMessage" class="modal-message"></p>
+            
+            <div class="wicket-types-grid">
+                <div class="wicket-option" onclick="selectWicketType('bowled', this)">
+                    <div class="wicket-icon">🎯</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">Bowled</div>
+                        <div class="wicket-desc">Ball hits stumps</div>
+                    </div>
+                </div>
+                <div class="wicket-option" onclick="selectWicketType('caught', this)">
+                    <div class="wicket-icon">✋</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">Caught</div>
+                        <div class="wicket-desc">Caught by fielder</div>
+                    </div>
+                </div>
+                <div class="wicket-option" onclick="selectWicketType('lbw', this)">
+                    <div class="wicket-icon">🦵</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">LBW</div>
+                        <div class="wicket-desc">Leg Before Wicket</div>
+                    </div>
+                </div>
+                <div class="wicket-option" onclick="selectWicketType('run_out', this)">
+                    <div class="wicket-icon">🏃</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">Run Out</div>
+                        <div class="wicket-desc">Run out by fielder</div>
+                    </div>
+                </div>
+                <div class="wicket-option" onclick="selectWicketType('stumped', this)">
+                    <div class="wicket-icon">🥅</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">Stumped</div>
+                        <div class="wicket-desc">Stumped by keeper</div>
+                    </div>
+                </div>
+                <div class="wicket-option" onclick="selectWicketType('hit_wicket', this)">
+                    <div class="wicket-icon">💥</div>
+                    <div class="wicket-info">
+                        <div class="wicket-name">Hit Wicket</div>
+                        <div class="wicket-desc">Hits own stumps</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="fielderInput" class="fielder-input" style="display:none;">
+                <label>🏃 Fielder Name <span style="color: #e74c3c;">*</span></label>
+                <input type="text" id="fielderName" placeholder="Enter fielder name (e.g., Virat Kohli, J. Bumrah)">
+                <div class="error-message" id="fielderError">Please enter fielder name</div>
+                <div style="font-size: 11px; color: #718096; margin-top: 5px;">
+                    ⚡ Required for Caught, Run Out, and Stumped dismissals
+                </div>
+            </div>
+            
+            <div class="wicket-actions">
+                <button onclick="confirmWicket()" class="btn-confirm-wicket" id="confirmWicketBtn">
+                    <span class="btn-icon">✅</span> Confirm Wicket
+                </button>
+                <button onclick="closeWicketModal()" class="btn-cancel-wicket">
+                    <span class="btn-icon">❌</span> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="newBatsmanModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🪃 New Batsman</h2>
+                <button class="modal-close" onclick="closeNewBatsmanModal()">&times;</button>
+            </div>
+            <p id="outBatsmanMessage" class="modal-message"></p>
+            <input type="text" id="newBatsmanName" placeholder="Enter batsman name" style="width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:12px; font-size:16px;">
+            <div class="modal-buttons">
+                <button onclick="confirmNewBatsman()" class="btn-confirm">Add Batsman</button>
+                <button onclick="closeNewBatsmanModal()" class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="nextBowlerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎯 Select Next Bowler</h2>
+                <button class="modal-close" onclick="closeNextBowlerModal()">&times;</button>
+            </div>
+            <p class="modal-message">Over completed! Select next bowler</p>
+            <input type="text" id="nextBowlerName" placeholder="Bowler name" style="width:100%; padding:12px; border:2px solid #e2e8f0; border-radius:12px; font-size:16px;">
+            <div class="modal-buttons">
+                <button onclick="confirmNextBowler()" class="btn-confirm">Start Over</button>
+                <button onclick="closeNextBowlerModal()" class="btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 Match Result</h2>
+                <button class="modal-close" onclick="closeResultModal()">&times;</button>
+            </div>
+            <div id="resultContent" style="text-align:center; padding:20px;"></div>
+            <div class="modal-buttons">
+                <button onclick="location.href='/'" class="btn-confirm">Go Home</button>
+                <button onclick="location.href='/match/setup'" class="btn-confirm">New Match</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const matchId = "{{ match.match_id }}";
+        let updateInterval;
+        let selectedWicketType = null;
+        let selectedNoBallRuns = 0;
+        let isWicketModalOpen = false;
+        
+        function updateMatchStatus() {
+            if (isWicketModalOpen) return;
+            
+            fetch(`/api/match/${matchId}/status`)
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Match Status Update:', {
+                        current_innings: data.current_innings,
+                        innings_ended: data.innings_ended,
+                        waiting_for_second_innings_setup: data.waiting_for_second_innings_setup,
+                        total_runs: data.total_runs,
+                        total_wickets: data.total_wickets,
+                        overs: data.overs
+                    });
+                    
+                    document.getElementById('runs').textContent = data.total_runs;
+                    document.getElementById('wickets').textContent = data.total_wickets;
+                    document.getElementById('overs').textContent = `(${data.overs})`;
+                    document.getElementById('crr').textContent = data.crr;
+                    
+                    let inningsText = data.current_innings === 1 ? `${data.batting_team}, 1st inning` : `${data.batting_team}, 2nd inning`;
+                    document.getElementById('inningsInfo').textContent = inningsText;
+                    
+                    if (data.target && data.current_innings === 2) {
+                        document.getElementById('targetInfo').innerHTML = `<strong>Target: ${data.target}</strong> | Need: ${data.target - data.total_runs} runs`;
+                    } else {
+                        document.getElementById('targetInfo').innerHTML = '';
+                    }
+                    
+                    document.getElementById('strikerName').textContent = data.striker.name || '-';
+                    document.getElementById('strikerRuns').textContent = data.striker.runs;
+                    document.getElementById('strikerBalls').textContent = data.striker.balls;
+                    document.getElementById('strikerFours').textContent = data.striker.fours;
+                    document.getElementById('strikerSixes').textContent = data.striker.sixes;
+                    let sr = data.striker.balls ? (data.striker.runs / data.striker.balls * 100).toFixed(2) : 0;
+                    document.getElementById('strikerSR').textContent = sr;
+                    
+                    document.getElementById('nonStrikerName').textContent = data.non_striker.name || '-';
+                    document.getElementById('nonStrikerRuns').textContent = data.non_striker.runs;
+                    document.getElementById('nonStrikerBalls').textContent = data.non_striker.balls;
+                    document.getElementById('nonStrikerFours').textContent = data.non_striker.fours;
+                    document.getElementById('nonStrikerSixes').textContent = data.non_striker.sixes;
+                    let nsr = data.non_striker.balls ? (data.non_striker.runs / data.non_striker.balls * 100).toFixed(2) : 0;
+                    document.getElementById('nonStrikerSR').textContent = nsr;
+                    
+                    document.getElementById('bowlerName').textContent = data.current_bowler.name || '-';
+                    document.getElementById('bowlerOvers').textContent = data.current_bowler.overs.toFixed(1);
+                    document.getElementById('bowlerMaidens').textContent = data.current_bowler.maidens;
+                    document.getElementById('bowlerRuns').textContent = data.current_bowler.runs;
+                    document.getElementById('bowlerWickets').textContent = data.current_bowler.wickets;
+                    let er = data.current_bowler.overs ? (data.current_bowler.runs / data.current_bowler.overs).toFixed(2) : 0;
+                    document.getElementById('bowlerER').textContent = er;
+                    
+                    document.getElementById('partnershipRuns').textContent = data.partnership_runs;
+                    document.getElementById('partnershipBalls').textContent = data.partnership_balls;
+                    
+                    if (data.current_over_balls && data.current_over_balls.length > 0) {
+                        document.getElementById('currentOver').innerHTML = data.current_over_balls.map(b => {
+                            if (b.wicket) return '🪃';
+                            if (b.extra_type) return b.extra_type === 'wide' ? 'Wd' : (b.extra_type === 'no_ball' ? `Nb+${b.extra_runs}` : b.extra_type);
+                            return b.runs;
+                        }).join(' · ');
+                    } else {
+                        document.getElementById('currentOver').innerHTML = '-';
+                    }
+                    
+                    if (data.ball_history && data.ball_history.length > 0) {
+                        document.getElementById('ballHistory').innerHTML = data.ball_history.slice().reverse().slice(0, 12).map(b => {
+                            if (b.wicket) return `<div class="history-ball wicket">${b.ball_number}: 🪃 ${b.wicket_batsman} ${b.fielder ? `(c ${b.fielder})` : ''}</div>`;
+                            if (b.extra_type) return `<div class="history-ball extra">${b.ball_number}: ${b.extra_type} +${b.extra_runs}</div>`;
+                            return `<div class="history-ball normal">${b.ball_number}: ${b.runs} runs</div>`;
+                        }).join('');
+                    }
+                    
+                    if (!isWicketModalOpen) {
+                        if (data.waiting_for_wicket_type) openWicketModal();
+                        if (data.waiting_for_new_batsman) showNewBatsmanModal(document.getElementById('strikerName').textContent);
+                        if (data.waiting_for_next_bowler) openNextBowlerModal();
+                    }
+                    
+                    // AUTOMATICALLY REDIRECT TO SECOND INNINGS WHEN FIRST INNINGS ENDS
+                    // Check if first innings ended and we need to go to second innings
+                    if (data.waiting_for_second_innings_setup === true) {
+                        console.log('First innings ended! Automatically redirecting to second innings setup...');
+                        clearInterval(updateInterval);
+                        window.location.href = `/match/second-innings/${matchId}`;
+                        return;
+                    }
+                    
+                    if (data.match_ended) showResultModal(data);
+                })
+                .catch(error => console.error('Error fetching match status:', error));
+        }
+        
+        function addRuns(runs) {
+            if (isWicketModalOpen) return;
+            fetch(`/api/match/${matchId}/runs`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({runs})})
+                .then(() => updateMatchStatus())
+                .catch(error => console.error('Error adding runs:', error));
+        }
+        
+        function addWide() {
+            if (isWicketModalOpen) return;
+            fetch(`/api/match/${matchId}/extra`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({extra_type: 'wide'})})
+                .then(() => updateMatchStatus())
+                .catch(error => console.error('Error adding wide:', error));
+        }
+        
+        function addExtra(type) {
+            if (isWicketModalOpen) return;
+            fetch(`/api/match/${matchId}/extra`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({extra_type: type})})
+                .then(() => updateMatchStatus())
+                .catch(error => console.error('Error adding extra:', error));
+        }
+        
+        function showNoBallModal() {
+            if (isWicketModalOpen) return;
+            selectedNoBallRuns = 0;
+            document.querySelectorAll('#noBallRunOptions .run-option').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('noBallModal').style.display = 'block';
+        }
+        
+        function selectNoBallRuns(runs) {
+            selectedNoBallRuns = runs;
+            document.querySelectorAll('#noBallRunOptions .run-option').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+        
+        function confirmNoBall() {
+            fetch(`/api/match/${matchId}/extra`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({extra_type: 'no_ball', runs: selectedNoBallRuns})
+            }).then(() => { closeNoBallModal(); updateMatchStatus(); })
+            .catch(error => console.error('Error confirming no ball:', error));
+        }
+        
+        function closeNoBallModal() { document.getElementById('noBallModal').style.display = 'none'; }
+        
+        function prepareWicket() {
+            if (isWicketModalOpen) return;
+            fetch(`/api/match/${matchId}/wicket/prepare`, {method: 'POST'})
+                .then(() => updateMatchStatus())
+                .catch(error => console.error('Error preparing wicket:', error));
+        }
+        
+        function openWicketModal() {
+            if (isWicketModalOpen) return;
+            
+            isWicketModalOpen = true;
+            const strikerName = document.getElementById('strikerName').textContent;
+            document.getElementById('wicketMessage').textContent = `${strikerName} is out! Select how the wicket fell.`;
+            selectedWicketType = null;
+            document.querySelectorAll('.wicket-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('fielderInput').style.display = 'none';
+            document.getElementById('fielderName').value = '';
+            document.getElementById('fielderError').style.display = 'none';
+            document.getElementById('wicketModal').style.display = 'block';
+            
+            const confirmBtn = document.getElementById('confirmWicketBtn');
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<span class="btn-icon">✅</span> Confirm Wicket';
+        }
+        
+        function selectWicketType(type, element) {
+            selectedWicketType = type;
+            
+            document.querySelectorAll('.wicket-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            document.getElementById('fielderError').style.display = 'none';
+            
+            const showFielder = (type === 'caught' || type === 'run_out' || type === 'stumped');
+            const fielderInputDiv = document.getElementById('fielderInput');
+            
+            if (showFielder) {
+                fielderInputDiv.style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('fielderName').focus();
+                }, 100);
+                
+                const strikerName = document.getElementById('strikerName').textContent;
+                if (type === 'caught') {
+                    document.getElementById('wicketMessage').innerHTML = `${strikerName} is out CAUGHT! Enter the fielder who took the catch.`;
+                } else if (type === 'run_out') {
+                    document.getElementById('wicketMessage').innerHTML = `${strikerName} is RUN OUT! Enter the fielder who effected the run out.`;
+                } else if (type === 'stumped') {
+                    document.getElementById('wicketMessage').innerHTML = `${strikerName} is STUMPED! Enter the wicket keeper's name.`;
+                }
+            } else {
+                fielderInputDiv.style.display = 'none';
+                document.getElementById('fielderName').value = '';
+            }
+        }
+        
+        function confirmWicket() {
+            if (!selectedWicketType) {
+                alert('Please select how the batsman got out');
+                return;
+            }
+            
+            const fielder = document.getElementById('fielderName').value.trim();
+            const requiresFielder = (selectedWicketType === 'caught' || selectedWicketType === 'run_out' || selectedWicketType === 'stumped');
+            
+            if (requiresFielder && !fielder) {
+                const errorDiv = document.getElementById('fielderError');
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = `Please enter the fielder name for ${selectedWicketType.replace('_', ' ')} dismissal`;
+                document.getElementById('fielderName').focus();
+                return;
+            }
+            
+            document.getElementById('fielderError').style.display = 'none';
+            
+            const confirmBtn = document.getElementById('confirmWicketBtn');
+            const originalHTML = confirmBtn.innerHTML;
+            
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<span class="btn-icon">⏳</span> Processing...';
+            
+            fetch(`/api/match/${matchId}/wicket/confirm`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    wicket_type: selectedWicketType,
+                    fielder: fielder || null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success || data.innings_ended) {
+                    confirmBtn.innerHTML = '<span class="btn-icon">✓</span> Wicket Taken!';
+                    setTimeout(() => {
+                        closeWicketModal();
+                        updateMatchStatus();
+                    }, 500);
+                } else {
+                    alert(data.error || 'Error recording wicket');
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalHTML;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error recording wicket');
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalHTML;
+            });
+        }
+        
+        function closeWicketModal() {
+            document.getElementById('wicketModal').style.display = 'none';
+            selectedWicketType = null;
+            document.getElementById('fielderName').value = '';
+            document.getElementById('fielderInput').style.display = 'none';
+            document.getElementById('fielderError').style.display = 'none';
+            document.querySelectorAll('.wicket-option').forEach(opt => opt.classList.remove('selected'));
+            isWicketModalOpen = false;
+            
+            const confirmBtn = document.getElementById('confirmWicketBtn');
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<span class="btn-icon">✅</span> Confirm Wicket';
+        }
+        
+        function showNewBatsmanModal(outBatsman) {
+            document.getElementById('outBatsmanMessage').textContent = `${outBatsman} is out! Enter next batsman.`;
+            document.getElementById('newBatsmanModal').style.display = 'block';
+        }
+        
+        function confirmNewBatsman() {
+            const name = document.getElementById('newBatsmanName').value.trim();
+            if (!name) { alert('Enter batsman name'); return; }
+            fetch(`/api/match/${matchId}/new-batsman`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({batsman_name: name})})
+                .then(() => { closeNewBatsmanModal(); updateMatchStatus(); })
+                .catch(error => console.error('Error adding new batsman:', error));
+        }
+        
+        function closeNewBatsmanModal() { document.getElementById('newBatsmanModal').style.display = 'none'; document.getElementById('newBatsmanName').value = ''; }
+        
+        function openNextBowlerModal() { document.getElementById('nextBowlerModal').style.display = 'block'; }
+        
+        function confirmNextBowler() {
+            const name = document.getElementById('nextBowlerName').value.trim();
+            if (!name) { alert('Enter bowler name'); return; }
+            fetch(`/api/match/${matchId}/next-bowler`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({bowler_name: name})})
+                .then(() => { closeNextBowlerModal(); updateMatchStatus(); })
+                .catch(error => console.error('Error adding next bowler:', error));
+        }
+        
+        function closeNextBowlerModal() { document.getElementById('nextBowlerModal').style.display = 'none'; document.getElementById('nextBowlerName').value = ''; }
+        
+        function showResultModal(data) {
+    // Prepare match data to save
+    let winner = '';
+    let result = '';
+    
+    if (data.current_innings === 2) {
+        if (data.total_runs >= data.target) {
+            winner = data.batting_team;
+            result = `${data.batting_team} won by ${10 - data.total_wickets} wickets`;
+        } else {
+            winner = data.bowling_team;
+            result = `${data.bowling_team} won by ${data.target - data.total_runs - 1} runs`;
+        }
+    } else {
+        winner = data.host_team;
+        result = `Match incomplete - First innings only`;
+    }
+    
+    const matchData = {
+        match_data: {
+            winner: winner,
+            result: result
+        }
+    };
+    
+    // Save to database
+    fetch(`/api/match/${matchId}/save-result`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(matchData)
+    }).catch(error => console.error('Error saving match:', error));
+    
+    // Display result modal
+    let resultHtml = `<div style="font-size:24px; font-weight:700;">🏆 ${data.batting_team} ${data.total_runs >= data.target ? 'WON' : 'LOST'} 🏆</div>`;
+    resultHtml += `<div style="margin-top:15px;">${data.host_team}: ${data.first_innings_runs}/${data.first_innings_wickets}</div>`;
+    if (data.current_innings === 2) {
+        resultHtml += `<div>${data.visitor_team}: ${data.total_runs}/${data.total_wickets}</div>`;
+    }
+    resultHtml += `<div style="margin-top:15px; padding:10px; background:#e8f5e9; border-radius:8px;">
+        <strong>Match Result:</strong> ${result}
+    </div>`;
+    document.getElementById('resultContent').innerHTML = resultHtml;
+    document.getElementById('resultModal').style.display = 'block';
+}
+        
+        function closeResultModal() { document.getElementById('resultModal').style.display = 'none'; }
+        
+        function swapBatsmen() { if (!isWicketModalOpen) fetch(`/api/match/${matchId}/swap-batsmen`, {method: 'POST'}).then(() => updateMatchStatus()).catch(error => console.error('Error swapping batsmen:', error)); }
+        function retireBatsman() { if (!isWicketModalOpen && confirm('Retire batsman?')) fetch(`/api/match/${matchId}/retire`, {method: 'POST'}).then(() => updateMatchStatus()).catch(error => console.error('Error retiring batsman:', error)); }
+        function undo() { if (!isWicketModalOpen && confirm('Undo last ball?')) fetch(`/api/match/${matchId}/undo`, {method: 'POST'}).then(() => updateMatchStatus()).catch(error => console.error('Error undoing:', error)); }
+        
+        window.onclick = function(e) { 
+            if(e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+                if(e.target.id === 'wicketModal') {
+                    closeWicketModal();
+                }
+            }
+        };
+        
+        updateMatchStatus();
+        updateInterval = setInterval(updateMatchStatus, 2000);
+    </script>
+</body>
+</html>
